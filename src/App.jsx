@@ -261,11 +261,48 @@ const GlobalStyles = () => (
     .stat-num { font-family: 'DM Serif Display', serif; font-size: 2.5rem; color: var(--accent); line-height: 1; margin-bottom: 4px; }
     .stat-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase; }
 
+    .mobile-tabs { display: none; }
+
     @media (max-width: 640px) {
       .hero-section { padding: 60px 24px; }
       .nav-links { display: none; }
-      .map-sidebar { width: calc(100% - 40px); }
+      .nav-auth .nav-user { display: none; }
+      .map-sidebar { width: calc(100% - 20px); left: 10px; top: 10px; }
       .detail-panel { max-width: 100%; }
+      .page { padding-bottom: 80px; }
+
+      .mobile-tabs {
+        display: flex;
+        position: fixed;
+        bottom: 0; left: 0; right: 0;
+        z-index: 200;
+        background: rgba(7,8,13,0.97);
+        backdrop-filter: blur(20px);
+        border-top: 1px solid var(--border);
+        height: 64px;
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .mobile-tab {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        cursor: pointer;
+        border: none;
+        background: none;
+        color: var(--muted);
+        font-family: 'DM Mono', monospace;
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        transition: color 0.2s;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .mobile-tab.active { color: var(--accent); }
+      .mobile-tab-icon { font-size: 20px; line-height: 1; }
     }
   `}</style>
 );
@@ -1030,6 +1067,28 @@ function MapPage() {
 }
 
 // ============================================================
+// MOBILE BOTTOM TAB BAR
+// ============================================================
+function MobileTabs({ page, setPage }) {
+  const tabs = [
+    { key: "discover", label: "Discover", icon: "🎬" },
+    { key: "watchlist", label: "My List",  icon: "◎" },
+    { key: "map",       label: "Cinemas",  icon: "📍" },
+  ];
+  return (
+    <div className="mobile-tabs">
+      {tabs.map(t => (
+        <button key={t.key} className={`mobile-tab${page === t.key ? " active" : ""}`}
+          onClick={() => setPage(t.key)}>
+          <span className="mobile-tab-icon">{t.icon}</span>
+          <span>{t.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ============================================================
 // NAVBAR
 // ============================================================
 function Navbar({ page, setPage, auth, onOpenAuth, onSignOut }) {
@@ -1141,6 +1200,8 @@ export default function App() {
       <div style={{ display: page === "map" ? "block" : "none", position: "fixed", top: "60px", left: 0, right: 0, bottom: 0, zIndex: 10 }}>
         <MapPage />
       </div>
+
+      <MobileTabs page={page} setPage={setPage} />
 
       {showAuth && <AuthModal onClose={() => setShowAuth(false)} onAuth={handleAuth} />}
       {selectedMovie && (
